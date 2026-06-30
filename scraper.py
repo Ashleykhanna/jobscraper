@@ -1,13 +1,3 @@
-"""Job board scraper: pulls listings from public APIs and writes them to CSV.
-
-Sources:
-- RemoteOK (https://remoteok.com/api) - official public JSON feed
-- Hacker News "Who's Hiring" thread, via Algolia's public HN Search API
-
-Usage:
-    python3 scraper.py [--keyword PYTHON] [--out jobs.csv]
-"""
-
 import argparse
 import csv
 import sys
@@ -29,7 +19,7 @@ def fetch_remoteok(keyword: str | None) -> list[dict]:
     jobs = []
     for item in data:
         if not isinstance(item, dict) or "id" not in item:
-            continue  # first element is a legal/metadata blob, not a job
+            continue  
         title = item.get("position", "")
         tags = ", ".join(item.get("tags", []))
         if keyword and keyword.lower() not in (title + " " + tags).lower():
@@ -47,7 +37,6 @@ def fetch_remoteok(keyword: str | None) -> list[dict]:
 
 
 def fetch_hn_whoishiring(keyword: str | None, max_results: int = 200) -> list[dict]:
-    # Find the most recent "Who is Hiring?" thread by Ask HN author whoishiring
     search_url = "https://hn.algolia.com/api/v1/search_by_date"
     resp = requests.get(
         search_url,
